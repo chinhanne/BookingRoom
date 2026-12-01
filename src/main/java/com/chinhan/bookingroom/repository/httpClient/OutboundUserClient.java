@@ -1,6 +1,6 @@
-package com.dacn.WebsiteBanDoCongNghe.reponsitory.httpCilent;
+package com.chinhan.bookingroom.repository.httpClient;
 
-import com.dacn.WebsiteBanDoCongNghe.dto.response.OutBoundUserClientResponse;
+import com.chinhan.bookingroom.dto.response.OutBoundUserClientResponse;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;

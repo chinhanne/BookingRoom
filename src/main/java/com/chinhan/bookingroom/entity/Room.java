@@ -26,6 +26,7 @@ public class Room {
     int capacity;
     String description;
     BigDecimal price;
+    String location;
 
     @ManyToOne
     @JoinColumn(name = "room_type_id")

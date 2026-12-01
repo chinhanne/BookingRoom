@@ -21,6 +21,8 @@ public class UserResponse {
     LocalDate dob;
     String numberPhone;
     String image;
+    String email;
     Long gender;
+    Boolean noEmail;
     Set<RoleResponse> roles;
 }

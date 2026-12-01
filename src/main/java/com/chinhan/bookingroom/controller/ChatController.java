@@ -3,6 +3,7 @@ package com.chinhan.bookingroom.controller;
 import com.chinhan.bookingroom.dto.ApiResponse;
 import com.chinhan.bookingroom.dto.request.ChatRequest;
 import com.chinhan.bookingroom.service.ChatService;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -17,7 +18,7 @@ public class ChatController {
     ChatService chatService;
 
     @PostMapping
-    public ApiResponse<String> chat(@RequestBody ChatRequest request){
+    public ApiResponse<String> chat(@RequestBody ChatRequest request) throws JsonProcessingException {
         return ApiResponse.<String>builder()
                 .result(chatService.chat(request))
                 .build();

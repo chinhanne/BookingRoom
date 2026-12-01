@@ -1,4 +1,4 @@
-package com.chinhan.bookingroom.dto.request;
+package com.chinhan.bookingroom.dto.response;
 
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class CommonStatisticRequest {
+public class CommonStatisticResponse {
     int totalBooking = 0;
     int totalBookingConfirm = 0;
     int totalBookingCancel = 0;

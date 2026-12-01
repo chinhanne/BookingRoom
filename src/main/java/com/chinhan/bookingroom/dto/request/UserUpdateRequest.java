@@ -17,6 +17,7 @@ public class UserUpdateRequest {
     String firstname;
     String lastname;
     String city;
+    String email;
     LocalDate dob;
     String numberPhone;
     Long gender;

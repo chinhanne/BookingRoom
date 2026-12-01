@@ -1,17 +1,22 @@
 package com.chinhan.bookingroom.service;
 
-import com.chinhan.bookingroom.dto.request.AuthenticationRequest;
-import com.chinhan.bookingroom.dto.request.IntrospectRequest;
-import com.chinhan.bookingroom.dto.request.LogoutRequest;
-import com.chinhan.bookingroom.dto.request.RefreshTokenRequest;
+import com.chinhan.bookingroom.constant.PredefinedRole;
+import com.chinhan.bookingroom.dto.request.*;
 import com.chinhan.bookingroom.dto.response.AuthenticationResponse;
+import com.chinhan.bookingroom.dto.response.GithubTokenResponse;
+import com.chinhan.bookingroom.dto.response.GithubUserResponse;
 import com.chinhan.bookingroom.dto.response.IntrospectResponse;
 import com.chinhan.bookingroom.entity.RedisInvalidatedToken;
+import com.chinhan.bookingroom.entity.Role;
 import com.chinhan.bookingroom.entity.User;
 import com.chinhan.bookingroom.exception.AppException;
 import com.chinhan.bookingroom.exception.ErrorCode;
 import com.chinhan.bookingroom.repository.RedisInvalidatedTokenRepository;
 import com.chinhan.bookingroom.repository.UserRepository;
+import com.chinhan.bookingroom.repository.httpClient.GithubIdentityClient;
+import com.chinhan.bookingroom.repository.httpClient.GithubUserClient;
+import com.chinhan.bookingroom.repository.httpClient.OutboundIdentityClient;
+import com.chinhan.bookingroom.repository.httpClient.OutboundUserClient;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jose.crypto.MACVerifier;
@@ -31,9 +36,7 @@ import org.springframework.util.CollectionUtils;
 import java.text.ParseException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Date;
-import java.util.StringJoiner;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -42,6 +45,10 @@ import java.util.UUID;
 public class AuthenticationService {
     UserRepository userRepository;
     RedisInvalidatedTokenRepository redisInvalitedTokenReponsitory;
+    OutboundIdentityClient outboundIdentityClient;
+    OutboundUserClient outboundUserClient;
+    GithubIdentityClient githubIdentityClient;
+    GithubUserClient githubUserClient;
 
     @NonFinal
     @Value("${jwt.signerkey}")
@@ -54,6 +61,34 @@ public class AuthenticationService {
     @NonFinal
     @Value("${jwt.refreshable-duration}")
     protected long REFRESHABLE_DURATION;
+
+    @NonFinal
+    @Value("${outbound.identity.google.clientId}")
+    protected String CLIENT_ID;
+
+    @NonFinal
+    @Value("${outbound.identity.google.clientSecret}")
+    protected String CLIENT_SECRET;
+
+    @NonFinal
+    @Value("${outbound.identity.google.redirect-uri}")
+    protected String REDIRECT_URI;
+
+    @NonFinal
+    @Value("${outbound.identity.github.redirect-uri}")
+    protected String REDIRECT_URI_GH;
+
+    @NonFinal
+    @Value("${outbound.identity.google.grant-type}")
+    protected String GRANT_TYPE;
+
+    @NonFinal
+    @Value("${outbound.identity.github.clientId}")
+    protected String CLIENT_ID_GH;
+
+    @NonFinal
+    @Value("${outbound.identity.github.clientSecret}")
+    protected String CLIENT_SECRET_GH;
 
     public AuthenticationResponse authenticate(AuthenticationRequest request){
         var user = userRepository.findByUsername(request.getUsername())
@@ -71,6 +106,83 @@ public class AuthenticationService {
                 .token(token)
                 .build();
 
+    }
+
+    public AuthenticationResponse outboundAuthenticated(String code){
+        var response = outboundIdentityClient.exchangeToken(ExchangeTokenRequest.builder()
+                .code(code)
+                .clientId(CLIENT_ID)
+                .clientSecret(CLIENT_SECRET)
+                .grantType(GRANT_TYPE)
+                .redirectUri(REDIRECT_URI)
+                .build());
+
+        var userInfo = outboundUserClient.getUserInfo("json", response.getAccessToken());
+
+        Set<Role> roles = new HashSet<>();
+        roles.add(Role.builder().name(PredefinedRole.USER_ROLE).build());
+
+        var user = userRepository.findByUsername(userInfo.getEmail()).orElseGet(() -> userRepository.save(User.builder()
+                .username(userInfo.getEmail())
+                .email(userInfo.getEmail())
+                .image(userInfo.getPicture())
+                .roles(roles)
+                .build()));
+
+        var token = generateToken(user);
+
+        return AuthenticationResponse.builder()
+                .token(token)
+                .build();
+    }
+
+    public AuthenticationResponse githubAuthenticated(String code){
+        GithubTokenResponse res = githubIdentityClient.exchange(
+                CLIENT_ID_GH,
+                CLIENT_SECRET_GH,
+                code,
+                REDIRECT_URI_GH
+        );
+
+        String accessToken = res.getAccessToken();
+        GithubUserResponse githubUser = githubUserClient.getUserInfo("Bearer " + accessToken);
+
+        //Lấy email (GitHub có thể KHÔNG trả email trong getUser)
+        String email = githubUser.getEmail();
+
+        if(email == null){
+            //Gọi api lấy danh sách email và từ danh sách đo lấy ra email đầu tiên
+            var emails = githubUserClient.getEmails("Bearer " + accessToken);
+            if(emails != null && !emails.isEmpty()){
+                email = (String) emails.get(0).get("email");
+            }
+        }
+
+        Set<Role> roles = new HashSet<>();
+        roles.add(Role.builder().name(PredefinedRole.USER_ROLE).build());
+
+        User user = userRepository.findByGithubId(String.valueOf(githubUser.getId()))
+                .orElse(null);
+
+        // Nếu chưa tồn tại → tạo mới
+        if(user == null){
+            user = userRepository.save(
+                    User.builder()
+                            .githubId(String.valueOf(githubUser.getId()))
+                            .username(githubUser.getName())
+                            .email(email)
+                            .image(githubUser.getAvatarUrl())
+                            .roles(roles)
+                            .noEmail(email == null)
+                            .build()
+            );
+        }
+
+        var token = generateToken(user);
+
+        return AuthenticationResponse.builder()
+                .token(token)
+                .build();
     }
 
     public IntrospectResponse introspect(IntrospectRequest request) throws JOSEException, ParseException {

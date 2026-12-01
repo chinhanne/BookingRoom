@@ -1,11 +1,11 @@
-package com.dacn.WebsiteBanDoCongNghe.configuration;
+package com.chinhan.bookingroom.configuration;
 
-import com.dacn.WebsiteBanDoCongNghe.utils.VnPayUtils;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
+
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.HashMap;

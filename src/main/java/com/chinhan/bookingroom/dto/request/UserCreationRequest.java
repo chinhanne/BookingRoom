@@ -20,6 +20,7 @@ public class UserCreationRequest {
     String firstname;
     String lastname;
     String city;
+    String email;
     String numberPhone;
 //    @Min(value = 0, message = "MIN_GENDER")
 //    @Max(value = 1, message = "MAX_GENDER")
