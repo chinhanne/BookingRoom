@@ -1,30 +1,28 @@
 package com.chinhan.bookingroom.dto.request;
 
-import com.chinhan.bookingroom.entity.Amenity;
-import jakarta.validation.constraints.NotNull;
+import com.chinhan.bookingroom.enums.BookingStatus;
+import com.chinhan.bookingroom.enums.PaymentStatus;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
-import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class RoomSearchRequest {
+public class BookingSearchRequest {
 
-    @NotNull
-    LocalDateTime checkIn;
+    BookingStatus bookingStatus;
+    PaymentStatus paymentStatus;
 
-    @NotNull
-    LocalDateTime checkOut;
+    LocalDateTime bookingDate;
 
-    BigDecimal minPrice;
-    BigDecimal maxPrice;
-    int capacity;
-    String roomType;
-    List<Amenity> amenities;
+    LocalDateTime fromDay;
+    LocalDateTime toDay;
+
+    String userId;
+    String roomId;
 }

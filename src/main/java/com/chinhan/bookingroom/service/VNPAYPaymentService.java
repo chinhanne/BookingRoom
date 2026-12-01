@@ -1,13 +1,13 @@
-package com.dacn.WebsiteBanDoCongNghe.service;
+package com.chinhan.bookingroom.service;
 
-import com.dacn.WebsiteBanDoCongNghe.configuration.VnPayConfig;
-import com.dacn.WebsiteBanDoCongNghe.dto.response.VNPAYPaymentsResponse;
-import com.dacn.WebsiteBanDoCongNghe.entity.Orders;
-import com.dacn.WebsiteBanDoCongNghe.entity.User;
-import com.dacn.WebsiteBanDoCongNghe.exception.AppException;
-import com.dacn.WebsiteBanDoCongNghe.exception.ErrorCode;
-import com.dacn.WebsiteBanDoCongNghe.reponsitory.UserReponsitory;
-import com.dacn.WebsiteBanDoCongNghe.utils.VnPayUtils;
+import com.chinhan.bookingroom.configuration.VnPayConfig;
+import com.chinhan.bookingroom.dto.response.VNPAYPaymentsResponse;
+import com.chinhan.bookingroom.entity.Booking;
+import com.chinhan.bookingroom.entity.User;
+import com.chinhan.bookingroom.exception.AppException;
+import com.chinhan.bookingroom.exception.ErrorCode;
+import com.chinhan.bookingroom.repository.UserRepository;
+import com.chinhan.bookingroom.utils.VnPayUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +16,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.Map;
 
 @Service
@@ -23,23 +24,22 @@ import java.util.Map;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class VNPAYPaymentService {
     VnPayConfig vnPayConfig;
-    UserReponsitory userReponsitory;
+    UserRepository userRepository;
 
-    private User getAuthenticatedUser(){
+    public User getAuthenticatedUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if(authentication == null || !authentication.isAuthenticated()){
+        if (authentication == null || !authentication.isAuthenticated()) {
             throw new AppException(ErrorCode.INVALID_TOKEN);
         }
-        String userName = authentication.getName();
-        return userReponsitory.findByUsername(userName).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
+        return userRepository.findById(authentication.getName()).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
     }
 
-    public VNPAYPaymentsResponse createVnPayPayment(HttpServletRequest request, String transactionId, Orders orders) {
+    public VNPAYPaymentsResponse createVnPayPayment(HttpServletRequest request, String transactionId, Booking booking) {
         User user = getAuthenticatedUser();
 
-        long totalPrice =Math.round(orders.getTotalPrice() * 100);
-        String amount = String.valueOf(totalPrice);
+        BigDecimal totalPrice = booking.getTotalPrice().multiply(BigDecimal.valueOf(100));
+        String amount = totalPrice.toBigInteger().toString();
         String bankCode = "NCB";
 
         Map<String, String> vnpParamsMap = vnPayConfig.getVNPayConfig(transactionId);

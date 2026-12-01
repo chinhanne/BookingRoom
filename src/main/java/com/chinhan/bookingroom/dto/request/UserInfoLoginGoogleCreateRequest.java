@@ -1,7 +1,9 @@
-package com.dacn.WebsiteBanDoCongNghe.dto.request;
+package com.chinhan.bookingroom.dto.request;
 
-import com.dacn.WebsiteBanDoCongNghe.validator.DobConstraint;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -17,7 +19,6 @@ public class UserInfoLoginGoogleCreateRequest {
     @NotBlank(message = "PASSWORD_NOT_NULL")
     @Size(min = 8, message = "PASSWORD_INVALID")
     String password;
-    @DobConstraint(min = 18, message = "INVALID_DOB")
     LocalDate dob;
     @Min(value = 0, message = "MIN_GENDER")
     @Max(value = 1, message = "MAX_GENDER")

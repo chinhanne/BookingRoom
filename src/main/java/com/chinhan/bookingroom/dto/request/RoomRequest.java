@@ -17,6 +17,7 @@ public class RoomRequest {
     int capacity;
     BigDecimal price;
     String description;
+    String location;
     String roomTypeId;
     List<String> amenityId;
     List<MultipartFile> images;

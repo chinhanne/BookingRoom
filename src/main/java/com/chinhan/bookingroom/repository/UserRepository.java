@@ -13,4 +13,6 @@ public interface UserRepository extends JpaRepository<User, String> {
     boolean existsByUsername(String username);
     Optional<User> findByUsername(String username);
     Page<User> findAll(Pageable pageable);
+    Optional<User> findByGithubId(String githubId);
+
 }

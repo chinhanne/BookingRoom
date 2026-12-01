@@ -21,7 +21,10 @@ public class BookingResponse {
     LocalDateTime checkIn;
     LocalDateTime checkOut;
     BigDecimal totalPrice;
+    String transactionId;
+    String paymentUrl;
     PaymentMethod paymentMethod;
     PaymentStatus paymentStatus;
     BookingStatus bookingStatus;
+    LocalDateTime createAt;
 }

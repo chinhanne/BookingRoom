@@ -4,15 +4,16 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class ReportResponse {
-    BigDecimal totalPrice;
-    Long totalBooking;
-    Long numberBookingConfirm;
-    Long numberBookingCancle;
+public class DailyReportResponse {
+    LocalDate date;
+    CommonStatisticResponse commonStatisticResponse;
+    List<BookingResponse> bookings;
 }

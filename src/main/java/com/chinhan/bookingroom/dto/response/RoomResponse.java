@@ -19,6 +19,7 @@ public class RoomResponse {
     int capacity;
     String description;
     BigDecimal price;
+    String location;
     String roomTypeName;
     List<String> amenities;
     List<String> images;

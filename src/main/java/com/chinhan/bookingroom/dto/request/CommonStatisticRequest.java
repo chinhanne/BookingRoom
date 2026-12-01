@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class CommonStatistic {
+public class CommonStatisticRequest {
     int totalBooking = 0;
     int totalBookingConfirm = 0;
     int totalBookingCancel = 0;

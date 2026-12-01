@@ -1,4 +1,4 @@
-package com.dacn.WebsiteBanDoCongNghe.dto.response;
+package com.chinhan.bookingroom.dto.response;
 
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;

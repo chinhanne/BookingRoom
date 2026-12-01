@@ -1,6 +1,7 @@
 package com.chinhan.bookingroom.entity;
 
 import com.chinhan.bookingroom.enums.BookingStatus;
+import com.chinhan.bookingroom.enums.EmailStatus;
 import com.chinhan.bookingroom.enums.PaymentMethod;
 import com.chinhan.bookingroom.enums.PaymentStatus;
 import jakarta.persistence.*;
@@ -36,13 +37,23 @@ public class Booking {
     LocalDateTime checkIn;
     LocalDateTime checkOut;
     BigDecimal totalPrice;
+    String transactionId;
 
     @Enumerated(EnumType.STRING)
     BookingStatus status;
+
+    @Enumerated(EnumType.STRING)
+    EmailStatus emailStatus = EmailStatus.PENDING;
 
     @Enumerated(EnumType.STRING)
     PaymentMethod paymentMethod;
 
     @Enumerated(EnumType.STRING)
     PaymentStatus paymentStatus;
+
+    LocalDateTime createAt;
+    @PrePersist
+    public void prePersist(){
+        createAt = LocalDateTime.now();
+    }
 }

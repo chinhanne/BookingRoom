@@ -30,6 +30,12 @@ public enum ErrorCode {
     LOCK_EXPIRED(1014, "Lock expired", HttpStatus.BAD_REQUEST),
     ROOM_NOT_AVALIABLE(1015, "Room not avaliable", HttpStatus.BAD_REQUEST),
     PRICE_NOT_NULL(1016, "Price not null", HttpStatus.BAD_REQUEST),
+    BOOKING_NOT_EXISTED(1017, "Booking not exists", HttpStatus.BAD_REQUEST),
+    ROOM_LOCKING(1018, "Room locking", HttpStatus.BAD_REQUEST),
+    USER_HAVENT_BOOKING(1019, "User haven't booking", HttpStatus.BAD_REQUEST),
+    COMMENT_NOT_PARENTCOMMENT(1020, "Comment haven't parent-comment", HttpStatus.BAD_REQUEST),
+    COMMENT_NOT_EXISTED(1021, "Comment not existed", HttpStatus.BAD_REQUEST),
+    TOO_MANY_REQUEST(1022, "Too many request. Please wait a minute", HttpStatus.BAD_REQUEST),
     ;
 
     int code;

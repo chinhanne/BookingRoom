@@ -28,6 +28,9 @@ public class User {
     String numberPhone;
     String image;
     Long gender;
+    String email;
+    String githubId;
+    Boolean noEmail;
     @ManyToMany
     Set<Role> roles;
 }
